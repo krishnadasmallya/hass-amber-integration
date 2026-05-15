@@ -1,6 +1,6 @@
 {
   "domain": "amber_electric",
-  "name": "Amber Electric",
+  "name": "Amber Electric (Custom)",
   "codeowners": ["@dasveen"],
   "config_flow": true,
   "documentation": "https://github.com/dasveen/homeassistant-amber-integration",
