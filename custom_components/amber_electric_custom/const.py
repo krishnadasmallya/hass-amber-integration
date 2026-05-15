@@ -5,6 +5,7 @@ DOMAIN = "amber_electric_custom"
 CONF_API_KEY = "api_key"
 CONF_SITE_ID = "site_id"
 CONF_SITE_NAME = "site_name"
+CONF_PREFIX_SITE_ID = "prefix_site_id"
 
 API_BASE_URL = "https://api.amber.com.au/v1"
 

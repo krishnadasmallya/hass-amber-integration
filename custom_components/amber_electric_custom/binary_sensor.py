@@ -29,6 +29,27 @@ from .coordinator import AmberDataUpdateCoordinator
 SPIKE_THRESHOLD_CENTS = 300  # $3.00/kWh = 300 c/kWh
 
 
+def _build_unique_id(
+    coordinator: AmberDataUpdateCoordinator,
+    suffix: str,
+    prefix_site_id: bool,
+) -> str:
+    """Build unique_id with or without site_id prefix."""
+    if prefix_site_id:
+        return f"{coordinator.site_id}_{suffix}"
+    return suffix
+
+
+def _get_device_info(coordinator: AmberDataUpdateCoordinator) -> dict:
+    """Return device info."""
+    return {
+        "identifiers": {(DOMAIN, coordinator.site_id)},
+        "name": f"Amber Electric ({coordinator.site_name})",
+        "manufacturer": "Amber Electric",
+        "model": "Smart Meter",
+    }
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     entry: ConfigEntry,
@@ -36,13 +57,14 @@ async def async_setup_entry(
 ) -> None:
     """Set up Amber Electric binary sensors."""
     coordinator: AmberDataUpdateCoordinator = entry.runtime_data["price_coordinator"]
+    prefix_site_id: bool = entry.runtime_data.get("prefix_site_id", False)
 
     entities: list[BinarySensorEntity] = []
 
     for channel_type in coordinator.channel_types:
-        entities.append(AmberPriceSpikeSensor(coordinator, channel_type))
-        entities.append(AmberDemandWindowSensor(coordinator, channel_type))
-        entities.append(AmberNegativePriceSensor(coordinator, channel_type))
+        entities.append(AmberPriceSpikeSensor(coordinator, channel_type, prefix_site_id))
+        entities.append(AmberDemandWindowSensor(coordinator, channel_type, prefix_site_id))
+        entities.append(AmberNegativePriceSensor(coordinator, channel_type, prefix_site_id))
 
     async_add_entities(entities)
 
@@ -56,18 +78,13 @@ class AmberPriceSpikeSensor(
     _attr_device_class = BinarySensorDeviceClass.SAFETY
     _attr_icon = "mdi:flash-alert"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_price_spike"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_price_spike", prefix_site_id)
         self._attr_name = f"{friendly} Price Spike"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, coordinator.site_id)},
-            "name": f"Amber Electric ({coordinator.site_name})",
-            "manufacturer": "Amber Electric",
-            "model": "Smart Meter",
-        }
+        self._attr_device_info = _get_device_info(coordinator)
 
     @property
     def is_on(self) -> bool | None:
@@ -107,18 +124,13 @@ class AmberDemandWindowSensor(
     _attr_has_entity_name = True
     _attr_icon = "mdi:meter-electric"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_demand_window"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_demand_window", prefix_site_id)
         self._attr_name = f"{friendly} Demand Window"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, coordinator.site_id)},
-            "name": f"Amber Electric ({coordinator.site_name})",
-            "manufacturer": "Amber Electric",
-            "model": "Smart Meter",
-        }
+        self._attr_device_info = _get_device_info(coordinator)
 
     @property
     def is_on(self) -> bool | None:
@@ -141,18 +153,13 @@ class AmberNegativePriceSensor(
     _attr_has_entity_name = True
     _attr_icon = "mdi:cash-plus"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_negative_price"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_negative_price", prefix_site_id)
         self._attr_name = f"{friendly} Negative Price"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, coordinator.site_id)},
-            "name": f"Amber Electric ({coordinator.site_name})",
-            "manufacturer": "Amber Electric",
-            "model": "Smart Meter",
-        }
+        self._attr_device_info = _get_device_info(coordinator)
 
     @property
     def is_on(self) -> bool | None:

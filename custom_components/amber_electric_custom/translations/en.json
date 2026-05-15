@@ -5,7 +5,8 @@
         "title": "Amber Electric API Key",
         "description": "Enter your Amber Electric API key. You can generate one from the Amber app under Settings > Developer Mode.",
         "data": {
-          "api_key": "API Key"
+          "api_key": "API Key",
+          "prefix_site_id": "Include Site ID in entity names (recommended for multiple sites)"
         }
       },
       "site": {
@@ -21,6 +22,16 @@
       "cannot_connect": "Unable to connect to the Amber Electric API.",
       "no_sites": "No active sites found for this API key.",
       "unknown": "An unexpected error occurred."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Amber Electric Options",
+        "data": {
+          "prefix_site_id": "Include Site ID in entity names (requires HA restart)"
+        }
+      }
     }
   }
 }

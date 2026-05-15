@@ -59,32 +59,33 @@ async def async_setup_entry(
     """Set up Amber Electric sensors."""
     price_coordinator: AmberDataUpdateCoordinator = entry.runtime_data["price_coordinator"]
     usage_coordinator: AmberUsageUpdateCoordinator = entry.runtime_data["usage_coordinator"]
+    prefix_site_id: bool = entry.runtime_data.get("prefix_site_id", False)
 
     entities: list[SensorEntity] = []
 
     for channel_type in price_coordinator.channel_types:
         # Price sensors (per channel)
-        entities.append(AmberPriceSensor(price_coordinator, channel_type))
-        entities.append(AmberSpotPriceSensor(price_coordinator, channel_type))
-        entities.append(AmberDescriptorSensor(price_coordinator, channel_type))
-        entities.append(AmberSpikeStatusSensor(price_coordinator, channel_type))
-        entities.append(AmberForecastSensor(price_coordinator, channel_type))
-        entities.append(AmberRenewablesPerChannelSensor(price_coordinator, channel_type))
-        entities.append(AmberTariffPeriodSensor(price_coordinator, channel_type))
-        entities.append(AmberEstimateSensor(price_coordinator, channel_type))
-        entities.append(AmberRangeMinSensor(price_coordinator, channel_type))
-        entities.append(AmberRangeMaxSensor(price_coordinator, channel_type))
-        entities.append(AmberAdvancedPriceLowSensor(price_coordinator, channel_type))
-        entities.append(AmberAdvancedPricePredictedSensor(price_coordinator, channel_type))
-        entities.append(AmberAdvancedPriceHighSensor(price_coordinator, channel_type))
+        entities.append(AmberPriceSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberSpotPriceSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberDescriptorSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberSpikeStatusSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberForecastSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberRenewablesPerChannelSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberTariffPeriodSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberEstimateSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberRangeMinSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberRangeMaxSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberAdvancedPriceLowSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberAdvancedPricePredictedSensor(price_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberAdvancedPriceHighSensor(price_coordinator, channel_type, prefix_site_id))
 
         # Usage sensors (per channel)
-        entities.append(AmberDailyUsageSensor(usage_coordinator, channel_type))
-        entities.append(AmberDailyCostSensor(usage_coordinator, channel_type))
+        entities.append(AmberDailyUsageSensor(usage_coordinator, channel_type, prefix_site_id))
+        entities.append(AmberDailyCostSensor(usage_coordinator, channel_type, prefix_site_id))
 
     # Global sensors
-    entities.append(AmberRenewablesSensor(price_coordinator))
-    entities.append(AmberRenewablesDescriptorSensor(price_coordinator))
+    entities.append(AmberRenewablesSensor(price_coordinator, prefix_site_id))
+    entities.append(AmberRenewablesDescriptorSensor(price_coordinator, prefix_site_id))
 
     async_add_entities(entities)
 
@@ -97,6 +98,17 @@ def _get_device_info(coordinator: AmberDataUpdateCoordinator | AmberUsageUpdateC
         "manufacturer": "Amber Electric",
         "model": "Smart Meter",
     }
+
+
+def _build_unique_id(
+    coordinator: AmberDataUpdateCoordinator | AmberUsageUpdateCoordinator,
+    suffix: str,
+    prefix_site_id: bool,
+) -> str:
+    """Build unique_id with or without site_id prefix."""
+    if prefix_site_id:
+        return f"{coordinator.site_id}_{suffix}"
+    return suffix
 
 
 def _get_current_interval(
@@ -121,11 +133,11 @@ class AmberPriceSensor(CoordinatorEntity[AmberDataUpdateCoordinator], SensorEnti
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:currency-usd"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_price"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_price", prefix_site_id)
         self._attr_name = f"{friendly} Price"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -185,11 +197,11 @@ class AmberSpotPriceSensor(CoordinatorEntity[AmberDataUpdateCoordinator], Sensor
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:chart-line"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_spot_price"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_spot_price", prefix_site_id)
         self._attr_name = f"{friendly} Spot Price"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -207,11 +219,11 @@ class AmberDescriptorSensor(CoordinatorEntity[AmberDataUpdateCoordinator], Senso
     _attr_has_entity_name = True
     _attr_icon = "mdi:tag-text"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_descriptor"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_descriptor", prefix_site_id)
         self._attr_name = f"{friendly} Price Descriptor"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -230,11 +242,11 @@ class AmberSpikeStatusSensor(CoordinatorEntity[AmberDataUpdateCoordinator], Sens
     _attr_has_entity_name = True
     _attr_icon = "mdi:flash-alert"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_spike_status"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_spike_status", prefix_site_id)
         self._attr_name = f"{friendly} Spike Status"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -253,11 +265,11 @@ class AmberEstimateSensor(CoordinatorEntity[AmberDataUpdateCoordinator], SensorE
     _attr_has_entity_name = True
     _attr_icon = "mdi:clock-check-outline"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_estimate"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_estimate", prefix_site_id)
         self._attr_name = f"{friendly} Price Estimate"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -278,11 +290,11 @@ class AmberTariffPeriodSensor(CoordinatorEntity[AmberDataUpdateCoordinator], Sen
     _attr_has_entity_name = True
     _attr_icon = "mdi:clock-time-four-outline"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_tariff_period"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_tariff_period", prefix_site_id)
         self._attr_name = f"{friendly} Tariff Period"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -323,11 +335,11 @@ class AmberRangeMinSensor(CoordinatorEntity[AmberDataUpdateCoordinator], SensorE
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:arrow-down-bold"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_range_min"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_range_min", prefix_site_id)
         self._attr_name = f"{friendly} Price Range Min"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -350,11 +362,11 @@ class AmberRangeMaxSensor(CoordinatorEntity[AmberDataUpdateCoordinator], SensorE
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:arrow-up-bold"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_range_max"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_range_max", prefix_site_id)
         self._attr_name = f"{friendly} Price Range Max"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -377,11 +389,11 @@ class AmberAdvancedPriceLowSensor(CoordinatorEntity[AmberDataUpdateCoordinator],
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:chevron-double-down"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_advanced_price_low"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_advanced_price_low", prefix_site_id)
         self._attr_name = f"{friendly} Advanced Price Low"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -404,11 +416,11 @@ class AmberAdvancedPricePredictedSensor(CoordinatorEntity[AmberDataUpdateCoordin
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:bullseye-arrow"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_advanced_price_predicted"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_advanced_price_predicted", prefix_site_id)
         self._attr_name = f"{friendly} Advanced Price Predicted"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -431,11 +443,11 @@ class AmberAdvancedPriceHighSensor(CoordinatorEntity[AmberDataUpdateCoordinator]
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:chevron-double-up"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_advanced_price_high"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_advanced_price_high", prefix_site_id)
         self._attr_name = f"{friendly} Advanced Price High"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -458,11 +470,11 @@ class AmberRenewablesPerChannelSensor(CoordinatorEntity[AmberDataUpdateCoordinat
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:leaf"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_renewables"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_renewables", prefix_site_id)
         self._attr_name = f"{friendly} Renewables"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -482,11 +494,11 @@ class AmberForecastSensor(CoordinatorEntity[AmberDataUpdateCoordinator], SensorE
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:crystal-ball"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_forecast"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_forecast", prefix_site_id)
         self._attr_name = f"{friendly} Forecast"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -546,9 +558,9 @@ class AmberRenewablesSensor(CoordinatorEntity[AmberDataUpdateCoordinator], Senso
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_icon = "mdi:solar-power"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
-        self._attr_unique_id = f"{coordinator.site_id}_renewables"
+        self._attr_unique_id = _build_unique_id(coordinator, "renewables", prefix_site_id)
         self._attr_name = "Grid Renewables"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -572,9 +584,9 @@ class AmberRenewablesDescriptorSensor(CoordinatorEntity[AmberDataUpdateCoordinat
     _attr_has_entity_name = True
     _attr_icon = "mdi:leaf-circle"
 
-    def __init__(self, coordinator: AmberDataUpdateCoordinator) -> None:
+    def __init__(self, coordinator: AmberDataUpdateCoordinator, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
-        self._attr_unique_id = f"{coordinator.site_id}_renewables_descriptor"
+        self._attr_unique_id = _build_unique_id(coordinator, "renewables_descriptor", prefix_site_id)
         self._attr_name = "Grid Renewables Descriptor"
         self._attr_device_info = _get_device_info(coordinator)
 
@@ -617,11 +629,11 @@ class AmberDailyUsageSensor(CoordinatorEntity[AmberUsageUpdateCoordinator], Sens
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
     _attr_icon = "mdi:lightning-bolt"
 
-    def __init__(self, coordinator: AmberUsageUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberUsageUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_daily_usage"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_daily_usage", prefix_site_id)
         self._attr_name = f"{friendly} Daily Usage"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, coordinator.site_id)},
@@ -661,11 +673,11 @@ class AmberDailyCostSensor(CoordinatorEntity[AmberUsageUpdateCoordinator], Senso
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
     _attr_icon = "mdi:cash-register"
 
-    def __init__(self, coordinator: AmberUsageUpdateCoordinator, channel_type: str) -> None:
+    def __init__(self, coordinator: AmberUsageUpdateCoordinator, channel_type: str, prefix_site_id: bool = False) -> None:
         super().__init__(coordinator)
         friendly = CHANNEL_TYPE_FRIENDLY[channel_type]
         self._channel_type = channel_type
-        self._attr_unique_id = f"{coordinator.site_id}_{channel_type}_daily_cost"
+        self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_daily_cost", prefix_site_id)
         self._attr_name = f"{friendly} Daily Cost"
         self._attr_device_info = {
             "identifiers": {(DOMAIN, coordinator.site_id)},

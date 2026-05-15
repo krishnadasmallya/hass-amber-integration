@@ -7,15 +7,17 @@ from typing import Any
 import aiohttp
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import AmberApiClient, AmberApiError, AmberAuthError
-from .const import CONF_API_KEY, CONF_SITE_ID, CONF_SITE_NAME, DOMAIN
+from .const import CONF_API_KEY, CONF_PREFIX_SITE_ID, CONF_SITE_ID, CONF_SITE_NAME, DOMAIN
 
 STEP_USER_DATA_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_API_KEY): str,
+        vol.Optional(CONF_PREFIX_SITE_ID, default=False): bool,
     }
 )
 
@@ -28,7 +30,14 @@ class AmberElectricConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         """Initialize the config flow."""
         self._api_key: str = ""
+        self._prefix_site_id: bool = False
         self._sites: list[dict[str, Any]] = []
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        """Get the options flow handler."""
+        return AmberOptionsFlowHandler(config_entry)
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -38,6 +47,7 @@ class AmberElectricConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             api_key = user_input[CONF_API_KEY]
+            self._prefix_site_id = user_input.get(CONF_PREFIX_SITE_ID, False)
             session = async_get_clientsession(self.hass)
             client = AmberApiClient(api_key, session)
 
@@ -99,5 +109,35 @@ class AmberElectricConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_API_KEY: self._api_key,
                 CONF_SITE_ID: site["id"],
                 CONF_SITE_NAME: site_name,
+                CONF_PREFIX_SITE_ID: self._prefix_site_id,
             },
+        )
+
+
+class AmberOptionsFlowHandler(OptionsFlow):
+    """Handle options for Amber Electric."""
+
+    def __init__(self, config_entry) -> None:
+        """Initialize options flow."""
+        self.config_entry = config_entry
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Manage the options."""
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+
+        current_prefix = self.config_entry.data.get(
+            CONF_PREFIX_SITE_ID,
+            self.config_entry.options.get(CONF_PREFIX_SITE_ID, False),
+        )
+
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema(
+                {
+                    vol.Optional(CONF_PREFIX_SITE_ID, default=current_prefix): bool,
+                }
+            ),
         )

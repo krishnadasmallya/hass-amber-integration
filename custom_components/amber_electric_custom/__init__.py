@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import AmberApiClient
-from .const import CONF_API_KEY, CONF_SITE_ID, CONF_SITE_NAME, DOMAIN
+from .const import CONF_API_KEY, CONF_PREFIX_SITE_ID, CONF_SITE_ID, CONF_SITE_NAME, DOMAIN
 from .coordinator import AmberDataUpdateCoordinator, AmberUsageUpdateCoordinator
 from .services import async_setup_services, async_unload_services
 
@@ -31,6 +31,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmberConfigEntry) -> boo
 
     channels = site.get("channels", [])
     site_name = entry.data.get(CONF_SITE_NAME, site.get("nmi", site_id))
+    prefix_site_id = entry.options.get(
+        CONF_PREFIX_SITE_ID, entry.data.get(CONF_PREFIX_SITE_ID, False)
+    )
 
     price_coordinator = AmberDataUpdateCoordinator(
         hass,
@@ -54,6 +57,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AmberConfigEntry) -> boo
     entry.runtime_data = {
         "price_coordinator": price_coordinator,
         "usage_coordinator": usage_coordinator,
+        "prefix_site_id": prefix_site_id,
     }
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

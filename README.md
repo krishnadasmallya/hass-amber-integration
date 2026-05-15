@@ -60,13 +60,33 @@ A custom Home Assistant integration for [Amber Electric](https://www.amber.com.a
 2. Click **+ Add Integration**
 3. Search for **Amber Electric (Custom)**
 4. Enter your API key
-5. Select your site (if you have multiple)
+5. Choose entity naming mode (see below)
+6. Select your site (if you have multiple)
+
+### Entity Naming Mode
+
+During setup you can choose whether to include the Site ID (NMI) in entity names:
+
+| Option | Example Entity ID | Best For |
+|--------|-------------------|----------|
+| **Off** (default) | `sensor.amber_electric_custom_general_price` | Single site — clean, short entity IDs |
+| **On** | `sensor.amber_electric_custom_4311432422_general_price` | Multiple sites — prevents conflicts |
+
+You can change this later via **Settings → Devices & Services → Amber Electric (Custom) → Configure**.
+
+> **Note:** Changing this option requires a Home Assistant restart and will create new entities (old ones become unavailable until removed).
 
 ---
 
 ## Entities
 
 For a site with all three channels (General, Controlled Load, Feed In), the integration creates **56 entities**. Sensors are only created for channels your meter actually has.
+
+> **Entity ID format:**
+> - Default: `sensor.amber_electric_custom_general_price`
+> - With Site ID prefix enabled: `sensor.amber_electric_custom_4311432422_general_price`
+>
+> The examples below use the default (no prefix) format.
 
 ### Sensors — Per Channel (×15 per channel)
 
