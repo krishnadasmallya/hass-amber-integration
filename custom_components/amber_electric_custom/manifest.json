@@ -1,5 +1,5 @@
 {
-  "domain": "amber_electric",
+  "domain": "amber_electric_custom",
   "name": "Amber Electric (Custom)",
   "codeowners": ["@dasveen"],
   "config_flow": true,

@@ -1,6 +1,6 @@
 """Constants for the Amber Electric integration."""
 
-DOMAIN = "amber_electric"
+DOMAIN = "amber_electric_custom"
 
 CONF_API_KEY = "api_key"
 CONF_SITE_ID = "site_id"

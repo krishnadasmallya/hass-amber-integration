@@ -8,7 +8,7 @@ get_forecasts:
       required: false
       selector:
         config_entry:
-          integration: amber_electric
+          integration: amber_electric_custom
     channel_type:
       name: Channel Type
       description: The channel type to get forecasts for
