@@ -435,14 +435,14 @@ views:
 
           # --- Price Spike Alert ---
           - type: custom:mushroom-entity-card
-            entity: binary_sensor.amber_electric_custom_price_spike
+            entity: binary_sensor.amber_electric_custom_general_price_spike
             name: Price Spike
             icon: mdi:alert-octagon
             layout: horizontal
             card_mod:
               style: |
                 ha-card {
-                  {% if is_state('binary_sensor.amber_electric_custom_price_spike', 'on') %}
+                  {% if is_state('binary_sensor.amber_electric_custom_general_price_spike', 'on') %}
                     background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 100%);
                     --primary-text-color: white;
                     animation: pulse 1.5s infinite;
@@ -713,7 +713,7 @@ Only appears when a price spike is active — great at the top of any dashboard.
 type: conditional
 conditions:
   - condition: state
-    entity: binary_sensor.amber_electric_custom_price_spike
+    entity: binary_sensor.amber_electric_custom_general_price_spike
     state: "on"
 card:
   type: custom:mushroom-template-card
@@ -748,7 +748,7 @@ automation:
   - alias: "Amber - Turn off pool pump during spike"
     trigger:
       - platform: state
-        entity_id: binary_sensor.amber_electric_custom_price_spike
+        entity_id: binary_sensor.amber_electric_custom_general_price_spike
         to: "on"
     action:
       - service: switch.turn_off
@@ -757,7 +757,7 @@ automation:
   - alias: "Amber - Turn on pool pump after spike"
     trigger:
       - platform: state
-        entity_id: binary_sensor.amber_electric_custom_price_spike
+        entity_id: binary_sensor.amber_electric_custom_general_price_spike
         to: "off"
         for:
           minutes: 5

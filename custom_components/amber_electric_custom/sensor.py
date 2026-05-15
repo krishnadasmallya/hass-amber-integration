@@ -90,11 +90,18 @@ async def async_setup_entry(
     async_add_entities(entities)
 
 
-def _get_device_info(coordinator: AmberDataUpdateCoordinator | AmberUsageUpdateCoordinator) -> dict:
+def _get_device_info(
+    coordinator: AmberDataUpdateCoordinator | AmberUsageUpdateCoordinator,
+    prefix_site_id: bool = False,
+) -> dict:
     """Return device info for an Amber sensor."""
+    if prefix_site_id:
+        name = f"Amber Electric ({coordinator.site_name})"
+    else:
+        name = "Amber Electric"
     return {
         "identifiers": {(DOMAIN, coordinator.site_id)},
-        "name": f"Amber Electric ({coordinator.site_name})",
+        "name": name,
         "manufacturer": "Amber Electric",
         "model": "Smart Meter",
     }
@@ -139,7 +146,7 @@ class AmberPriceSensor(CoordinatorEntity[AmberDataUpdateCoordinator], SensorEnti
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_price", prefix_site_id)
         self._attr_name = f"{friendly} Price"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -203,7 +210,7 @@ class AmberSpotPriceSensor(CoordinatorEntity[AmberDataUpdateCoordinator], Sensor
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_spot_price", prefix_site_id)
         self._attr_name = f"{friendly} Spot Price"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -225,7 +232,7 @@ class AmberDescriptorSensor(CoordinatorEntity[AmberDataUpdateCoordinator], Senso
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_descriptor", prefix_site_id)
         self._attr_name = f"{friendly} Price Descriptor"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> str | None:
@@ -248,7 +255,7 @@ class AmberSpikeStatusSensor(CoordinatorEntity[AmberDataUpdateCoordinator], Sens
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_spike_status", prefix_site_id)
         self._attr_name = f"{friendly} Spike Status"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> str | None:
@@ -271,7 +278,7 @@ class AmberEstimateSensor(CoordinatorEntity[AmberDataUpdateCoordinator], SensorE
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_estimate", prefix_site_id)
         self._attr_name = f"{friendly} Price Estimate"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> str | None:
@@ -296,7 +303,7 @@ class AmberTariffPeriodSensor(CoordinatorEntity[AmberDataUpdateCoordinator], Sen
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_tariff_period", prefix_site_id)
         self._attr_name = f"{friendly} Tariff Period"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> str | None:
@@ -341,7 +348,7 @@ class AmberRangeMinSensor(CoordinatorEntity[AmberDataUpdateCoordinator], SensorE
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_range_min", prefix_site_id)
         self._attr_name = f"{friendly} Price Range Min"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -368,7 +375,7 @@ class AmberRangeMaxSensor(CoordinatorEntity[AmberDataUpdateCoordinator], SensorE
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_range_max", prefix_site_id)
         self._attr_name = f"{friendly} Price Range Max"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -395,7 +402,7 @@ class AmberAdvancedPriceLowSensor(CoordinatorEntity[AmberDataUpdateCoordinator],
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_advanced_price_low", prefix_site_id)
         self._attr_name = f"{friendly} Advanced Price Low"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -422,7 +429,7 @@ class AmberAdvancedPricePredictedSensor(CoordinatorEntity[AmberDataUpdateCoordin
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_advanced_price_predicted", prefix_site_id)
         self._attr_name = f"{friendly} Advanced Price Predicted"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -449,7 +456,7 @@ class AmberAdvancedPriceHighSensor(CoordinatorEntity[AmberDataUpdateCoordinator]
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_advanced_price_high", prefix_site_id)
         self._attr_name = f"{friendly} Advanced Price High"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -476,7 +483,7 @@ class AmberRenewablesPerChannelSensor(CoordinatorEntity[AmberDataUpdateCoordinat
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_renewables", prefix_site_id)
         self._attr_name = f"{friendly} Renewables"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -500,7 +507,7 @@ class AmberForecastSensor(CoordinatorEntity[AmberDataUpdateCoordinator], SensorE
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_forecast", prefix_site_id)
         self._attr_name = f"{friendly} Forecast"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -562,7 +569,7 @@ class AmberRenewablesSensor(CoordinatorEntity[AmberDataUpdateCoordinator], Senso
         super().__init__(coordinator)
         self._attr_unique_id = _build_unique_id(coordinator, "renewables", prefix_site_id)
         self._attr_name = "Grid Renewables"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -588,7 +595,7 @@ class AmberRenewablesDescriptorSensor(CoordinatorEntity[AmberDataUpdateCoordinat
         super().__init__(coordinator)
         self._attr_unique_id = _build_unique_id(coordinator, "renewables_descriptor", prefix_site_id)
         self._attr_name = "Grid Renewables Descriptor"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> str | None:
@@ -635,12 +642,7 @@ class AmberDailyUsageSensor(CoordinatorEntity[AmberUsageUpdateCoordinator], Sens
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_daily_usage", prefix_site_id)
         self._attr_name = f"{friendly} Daily Usage"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, coordinator.site_id)},
-            "name": f"Amber Electric ({coordinator.site_name})",
-            "manufacturer": "Amber Electric",
-            "model": "Smart Meter",
-        }
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:
@@ -679,12 +681,7 @@ class AmberDailyCostSensor(CoordinatorEntity[AmberUsageUpdateCoordinator], Senso
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_daily_cost", prefix_site_id)
         self._attr_name = f"{friendly} Daily Cost"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, coordinator.site_id)},
-            "name": f"Amber Electric ({coordinator.site_name})",
-            "manufacturer": "Amber Electric",
-            "model": "Smart Meter",
-        }
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def native_value(self) -> float | None:

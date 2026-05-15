@@ -40,11 +40,15 @@ def _build_unique_id(
     return suffix
 
 
-def _get_device_info(coordinator: AmberDataUpdateCoordinator) -> dict:
+def _get_device_info(coordinator: AmberDataUpdateCoordinator, prefix_site_id: bool = False) -> dict:
     """Return device info."""
+    if prefix_site_id:
+        name = f"Amber Electric ({coordinator.site_name})"
+    else:
+        name = "Amber Electric"
     return {
         "identifiers": {(DOMAIN, coordinator.site_id)},
-        "name": f"Amber Electric ({coordinator.site_name})",
+        "name": name,
         "manufacturer": "Amber Electric",
         "model": "Smart Meter",
     }
@@ -84,7 +88,7 @@ class AmberPriceSpikeSensor(
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_price_spike", prefix_site_id)
         self._attr_name = f"{friendly} Price Spike"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def is_on(self) -> bool | None:
@@ -130,7 +134,7 @@ class AmberDemandWindowSensor(
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_demand_window", prefix_site_id)
         self._attr_name = f"{friendly} Demand Window"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def is_on(self) -> bool | None:
@@ -159,7 +163,7 @@ class AmberNegativePriceSensor(
         self._channel_type = channel_type
         self._attr_unique_id = _build_unique_id(coordinator, f"{channel_type}_negative_price", prefix_site_id)
         self._attr_name = f"{friendly} Negative Price"
-        self._attr_device_info = _get_device_info(coordinator)
+        self._attr_device_info = _get_device_info(coordinator, prefix_site_id)
 
     @property
     def is_on(self) -> bool | None:
