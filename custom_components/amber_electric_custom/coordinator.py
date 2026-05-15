@@ -118,16 +118,36 @@ class AmberUsageUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.channel_types: list[str] = [ch["type"] for ch in channels]
 
     async def _async_update_data(self) -> dict[str, Any]:
-        """Fetch usage data from the API."""
+        """Fetch usage data from the API.
+
+        Usage data typically has a 1-2 day delay from the network distributor.
+        We try today first, then fall back to yesterday if today has no data.
+        """
         today = date.today()
+        yesterday = today - timedelta(days=1)
+
+        usage_data = []
+        query_date = today
+
         try:
             usage_data = await self.client.get_usage(
                 self.site_id,
                 start_date=today,
                 end_date=today,
             )
-        except AmberApiError as err:
-            raise UpdateFailed(f"Error fetching Amber usage: {err}") from err
+        except AmberApiError:
+            pass
+
+        if not usage_data:
+            query_date = yesterday
+            try:
+                usage_data = await self.client.get_usage(
+                    self.site_id,
+                    start_date=yesterday,
+                    end_date=yesterday,
+                )
+            except AmberApiError as err:
+                raise UpdateFailed(f"Error fetching Amber usage: {err}") from err
 
         daily_kwh: dict[str, float] = {
             CHANNEL_TYPE_GENERAL: 0.0,
@@ -158,5 +178,5 @@ class AmberUsageUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "daily_kwh": daily_kwh,
             "daily_cost": daily_cost,
             "intervals": intervals,
-            "date": today.isoformat(),
+            "date": query_date.isoformat(),
         }

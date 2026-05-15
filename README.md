@@ -69,8 +69,8 @@ During setup you can choose whether to include the Site ID (NMI) in entity names
 
 | Option | Example Entity ID | Best For |
 |--------|-------------------|----------|
-| **Off** (default) | `sensor.amber_electric_custom_general_price` | Single site — clean, short entity IDs |
-| **On** | `sensor.amber_electric_custom_4311432422_general_price` | Multiple sites — prevents conflicts |
+| **Off** (default) | `sensor.amber_electric_general_price` | Single site — clean, short entity IDs |
+| **On** | `sensor.amber_electric_1234567890_general_price` | Multiple sites — prevents conflicts |
 
 You can change this later via **Settings → Devices & Services → Amber Electric (Custom) → Configure**.
 
@@ -83,8 +83,8 @@ You can change this later via **Settings → Devices & Services → Amber Electr
 For a site with all three channels (General, Controlled Load, Feed In), the integration creates **56 entities**. Sensors are only created for channels your meter actually has.
 
 > **Entity ID format:**
-> - Default: `sensor.amber_electric_custom_general_price`
-> - With Site ID prefix enabled: `sensor.amber_electric_custom_4311432422_general_price`
+> - Default: `sensor.amber_electric_general_price`
+> - With Site ID prefix enabled: `sensor.amber_electric_1234567890_general_price`
 >
 > The examples below use the default (no prefix) format.
 
@@ -92,21 +92,21 @@ For a site with all three channels (General, Controlled Load, Feed In), the inte
 
 | # | Entity | Unit | Description |
 |---|--------|------|-------------|
-| 1 | `sensor.amber_electric_custom_*_price` | $/kWh | Current electricity price (includes all fees + GST) |
-| 2 | `sensor.amber_electric_custom_*_spot_price` | c/kWh | Raw NEM wholesale spot price (before network fees) |
-| 3 | `sensor.amber_electric_custom_*_price_descriptor` | — | Price level: Extremely Low, Very Low, Low, Neutral, High, Spike |
-| 4 | `sensor.amber_electric_custom_*_spike_status` | — | Spike status: None, Potential, Spike |
-| 5 | `sensor.amber_electric_custom_*_price_estimate` | — | Whether the current interval price is an "Estimate" or "Locked In" |
-| 6 | `sensor.amber_electric_custom_*_tariff_period` | — | Active TOU period: Off Peak, Shoulder, Solar Sponge, Peak |
-| 7 | `sensor.amber_electric_custom_*_renewables` | % | Renewables percentage on the grid for this interval |
-| 8 | `sensor.amber_electric_custom_*_price_range_min` | c/kWh | Estimated minimum NEM spot price (during volatility) |
-| 9 | `sensor.amber_electric_custom_*_price_range_max` | c/kWh | Estimated maximum NEM spot price (during volatility) |
-| 10 | `sensor.amber_electric_custom_*_advanced_price_low` | c/kWh | Amber's advanced prediction — lower bound |
-| 11 | `sensor.amber_electric_custom_*_advanced_price_predicted` | c/kWh | Amber's advanced prediction — best estimate |
-| 12 | `sensor.amber_electric_custom_*_advanced_price_high` | c/kWh | Amber's advanced prediction — upper bound |
-| 13 | `sensor.amber_electric_custom_*_forecast` | $/kWh | Next forecast interval price (full 24h forecast in attributes) |
-| 14 | `sensor.amber_electric_custom_*_daily_usage` | kWh | Today's cumulative energy usage |
-| 15 | `sensor.amber_electric_custom_*_daily_cost` | $ | Today's cumulative cost (from usage API) |
+| 1 | `sensor.amber_electric_*_price` | $/kWh | Current electricity price (includes all fees + GST) |
+| 2 | `sensor.amber_electric_*_spot_price` | c/kWh | Raw NEM wholesale spot price (before network fees) |
+| 3 | `sensor.amber_electric_*_price_descriptor` | — | Price level: Extremely Low, Very Low, Low, Neutral, High, Spike |
+| 4 | `sensor.amber_electric_*_spike_status` | — | Spike status: None, Potential, Spike |
+| 5 | `sensor.amber_electric_*_price_estimate` | — | Whether the current interval price is an "Estimate" or "Locked In" |
+| 6 | `sensor.amber_electric_*_tariff_period` | — | Active TOU period: Off Peak, Shoulder, Solar Sponge, Peak |
+| 7 | `sensor.amber_electric_*_renewables` | % | Renewables percentage on the grid for this interval |
+| 8 | `sensor.amber_electric_*_price_range_min` | c/kWh | Estimated minimum NEM spot price (during volatility) |
+| 9 | `sensor.amber_electric_*_price_range_max` | c/kWh | Estimated maximum NEM spot price (during volatility) |
+| 10 | `sensor.amber_electric_*_advanced_price_low` | c/kWh | Amber's advanced prediction — lower bound |
+| 11 | `sensor.amber_electric_*_advanced_price_predicted` | c/kWh | Amber's advanced prediction — best estimate |
+| 12 | `sensor.amber_electric_*_advanced_price_high` | c/kWh | Amber's advanced prediction — upper bound |
+| 13 | `sensor.amber_electric_*_forecast` | $/kWh | Next forecast interval price (full 24h forecast in attributes) |
+| 14 | `sensor.amber_electric_*_daily_usage` | kWh | Today's cumulative energy usage |
+| 15 | `sensor.amber_electric_*_daily_cost` | $ | Today's cumulative cost (from usage API) |
 
 *Where `*` is `general`, `controlled_load`, or `feed_in`*
 
@@ -114,16 +114,16 @@ For a site with all three channels (General, Controlled Load, Feed In), the inte
 
 | # | Entity | Description |
 |---|--------|-------------|
-| 1 | `binary_sensor.amber_electric_custom_*_price_spike` | ON when spike status is "spike" or price ≥ $3/kWh |
-| 2 | `binary_sensor.amber_electric_custom_*_demand_window` | ON when the interval is in a demand tariff window |
-| 3 | `binary_sensor.amber_electric_custom_*_negative_price` | ON when price is negative (you're paid to consume) |
+| 1 | `binary_sensor.amber_electric_*_price_spike` | ON when spike status is "spike" or price ≥ $3/kWh |
+| 2 | `binary_sensor.amber_electric_*_demand_window` | ON when the interval is in a demand tariff window |
+| 3 | `binary_sensor.amber_electric_*_negative_price` | ON when price is negative (you're paid to consume) |
 
 ### Global Sensors (×2)
 
 | Entity | Unit | Description |
 |--------|------|-------------|
-| `sensor.amber_electric_custom_renewables` | % | Current grid renewables percentage |
-| `sensor.amber_electric_custom_renewables_descriptor` | — | Renewables level: Best, Great, OK, Not Great, Worst |
+| `sensor.amber_electric_grid_renewables` | % | Current grid renewables percentage |
+| `sensor.amber_electric_grid_renewables_descriptor` | — | Renewables level: Best, Great, OK, Not Great, Worst |
 
 ### Attributes on Price Sensor
 
@@ -194,7 +194,7 @@ A glanceable card that changes colour based on the price descriptor.
 
 ```yaml
 type: custom:mushroom-entity-card
-entity: sensor.amber_electric_custom_general_price
+entity: sensor.amber_electric_general_price
 name: Current Price
 icon: mdi:flash
 layout: vertical
@@ -203,7 +203,7 @@ secondary_info: last-updated
 card_mod:
   style: |
     ha-card {
-      {% set descriptor = state_attr('sensor.amber_electric_custom_general_price', 'descriptor') %}
+      {% set descriptor = state_attr('sensor.amber_electric_general_price', 'descriptor') %}
       {% if descriptor == 'extremelyLow' or descriptor == 'negative' %}
         background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
         --primary-text-color: white;
@@ -258,7 +258,7 @@ header:
   colorize_states: true
 graph_span: 24h
 span:
-  start: now
+  start: minute
 yaxis:
   - id: price
     min: 0
@@ -266,7 +266,7 @@ yaxis:
       title:
         text: "$/kWh"
 series:
-  - entity: sensor.amber_electric_custom_general_forecast
+  - entity: sensor.amber_electric_general_forecast
     name: General
     data_generator: |
       const forecasts = entity.attributes.forecasts || [];
@@ -278,7 +278,7 @@ series:
     yaxis_id: price
     show:
       extremas: true
-  - entity: sensor.amber_electric_custom_general_price
+  - entity: sensor.amber_electric_general_price
     name: Current
     type: line
     color: "#2196F3"
@@ -315,7 +315,7 @@ A visual gauge showing how green the grid currently is.
 
 ```yaml
 type: gauge
-entity: sensor.amber_electric_custom_renewables
+entity: sensor.amber_electric_grid_renewables
 name: Grid Renewables
 min: 0
 max: 100
@@ -342,7 +342,7 @@ segments:
 
 ### 4. Full Dashboard Layout
 
-A complete dashboard combining all cards into a polished grid.
+A comprehensive dashboard with all entities, using `panel` view for compact spacing.
 
 ```yaml
 title: Amber Electric
@@ -350,117 +350,133 @@ views:
   - title: Energy
     path: amber
     icon: mdi:flash
-    type: sections
-    sections:
-      - type: grid
-        title: Current Status
+    type: panel
+    cards:
+      - type: vertical-stack
         cards:
-          # --- Current Price (colour-changing) ---
-          - type: custom:mushroom-entity-card
-            entity: sensor.amber_electric_custom_general_price
-            name: Electricity Price
-            icon: mdi:flash
-            layout: vertical
-            primary_info: state
-            secondary_info: last-updated
-            card_mod:
-              style: |
-                ha-card {
-                  {% set descriptor = state_attr('sensor.amber_electric_custom_general_price', 'descriptor') %}
-                  {% if descriptor == 'extremelyLow' or descriptor == 'negative' %}
-                    background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
-                    --primary-text-color: white; --secondary-text-color: rgba(255,255,255,0.8);
-                  {% elif descriptor == 'veryLow' %}
-                    background: linear-gradient(135deg, #2e7d32 0%, #43a047 100%);
-                    --primary-text-color: white; --secondary-text-color: rgba(255,255,255,0.8);
-                  {% elif descriptor == 'low' %}
-                    background: linear-gradient(135deg, #43a047 0%, #66bb6a 100%);
-                    --primary-text-color: white; --secondary-text-color: rgba(255,255,255,0.8);
-                  {% elif descriptor == 'neutral' %}
-                    background: linear-gradient(135deg, #f9a825 0%, #fbc02d 100%);
-                    --primary-text-color: #333; --secondary-text-color: rgba(0,0,0,0.6);
-                  {% elif descriptor == 'high' %}
-                    background: linear-gradient(135deg, #e65100 0%, #f57c00 100%);
-                    --primary-text-color: white; --secondary-text-color: rgba(255,255,255,0.8);
-                  {% elif descriptor == 'spike' %}
-                    background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 100%);
-                    --primary-text-color: white; --secondary-text-color: rgba(255,255,255,0.8);
-                    animation: pulse 2s infinite;
-                  {% else %}
-                    background: var(--ha-card-background);
-                  {% endif %}
-                  border-radius: 16px;
-                  transition: background 0.5s ease;
-                }
-                @keyframes pulse {
-                  0%, 100% { opacity: 1; }
-                  50% { opacity: 0.85; }
-                }
+          # --- Row 1: Prices + Spike Alert ---
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.amber_electric_general_price
+                name: General Price
+                icon: mdi:flash
+                layout: vertical
+                card_mod:
+                  style: |
+                    ha-card {
+                      {% set descriptor = state_attr('sensor.amber_electric_general_price', 'descriptor') %}
+                      {% if descriptor in ['extremelyLow', 'negative'] %}
+                        background: linear-gradient(135deg, #1b5e20, #2e7d32);
+                      {% elif descriptor == 'veryLow' %}
+                        background: linear-gradient(135deg, #2e7d32, #43a047);
+                      {% elif descriptor == 'low' %}
+                        background: linear-gradient(135deg, #43a047, #66bb6a);
+                      {% elif descriptor == 'neutral' %}
+                        background: linear-gradient(135deg, #f9a825, #fbc02d);
+                        --primary-text-color: #333;
+                      {% elif descriptor == 'high' %}
+                        background: linear-gradient(135deg, #e65100, #f57c00);
+                      {% elif descriptor == 'spike' %}
+                        background: linear-gradient(135deg, #b71c1c, #d32f2f);
+                      {% endif %}
+                      --primary-text-color: white;
+                      border-radius: 12px;
+                    }
+              - type: custom:mushroom-entity-card
+                entity: sensor.amber_electric_feed_in_price
+                name: Feed In
+                icon: mdi:solar-panel
+                layout: vertical
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #0d47a1, #1565c0);
+                      --primary-text-color: white;
+                      border-radius: 12px;
+                    }
+              - type: custom:mushroom-entity-card
+                entity: sensor.amber_electric_general_spot_price
+                name: NEM Spot
+                icon: mdi:chart-line
+                layout: vertical
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #263238, #37474f);
+                      --primary-text-color: white;
+                      border-radius: 12px;
+                    }
+              - type: custom:mushroom-entity-card
+                entity: binary_sensor.amber_electric_general_price_spike
+                name: Spike
+                icon: mdi:alert-octagon
+                layout: vertical
+                card_mod:
+                  style: |
+                    ha-card {
+                      {% if is_state('binary_sensor.amber_electric_general_price_spike', 'on') %}
+                        background: linear-gradient(135deg, #b71c1c, #d32f2f);
+                      {% else %}
+                        background: linear-gradient(135deg, #1b5e20, #388e3c);
+                      {% endif %}
+                      --primary-text-color: white;
+                      border-radius: 12px;
+                    }
 
-          # --- Feed In Price ---
-          - type: custom:mushroom-entity-card
-            entity: sensor.amber_electric_custom_feed_in_price
-            name: Solar Feed In
-            icon: mdi:solar-panel
-            layout: vertical
-            primary_info: state
-            secondary_info: name
-            card_mod:
-              style: |
-                ha-card {
-                  background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
-                  --primary-text-color: white;
-                  --secondary-text-color: rgba(255,255,255,0.8);
-                  border-radius: 16px;
-                }
+          # --- Row 2: Daily Cost & Usage ---
+          - type: horizontal-stack
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.amber_electric_general_daily_cost
+                name: Today's Cost
+                icon: mdi:cash-register
+                layout: vertical
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #4a148c, #7b1fa2);
+                      --primary-text-color: white;
+                      border-radius: 12px;
+                    }
+              - type: custom:mushroom-entity-card
+                entity: sensor.amber_electric_general_daily_usage
+                name: Usage
+                icon: mdi:lightning-bolt
+                layout: vertical
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #1a237e, #283593);
+                      --primary-text-color: white;
+                      border-radius: 12px;
+                    }
+              - type: custom:mushroom-entity-card
+                entity: sensor.amber_electric_feed_in_daily_usage
+                name: Exported
+                icon: mdi:solar-power-variant
+                layout: vertical
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #33691e, #558b2f);
+                      --primary-text-color: white;
+                      border-radius: 12px;
+                    }
+              - type: custom:mushroom-entity-card
+                entity: sensor.amber_electric_feed_in_daily_cost
+                name: Earnings
+                icon: mdi:cash-plus
+                layout: vertical
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #004d40, #00695c);
+                      --primary-text-color: white;
+                      border-radius: 12px;
+                    }
 
-          # --- Renewables Gauge ---
-          - type: gauge
-            entity: sensor.amber_electric_custom_renewables
-            name: Grid Renewables
-            min: 0
-            max: 100
-            needle: true
-            segments:
-              - from: 0
-                color: "#795548"
-              - from: 20
-                color: "#FF9800"
-              - from: 40
-                color: "#FFC107"
-              - from: 60
-                color: "#8BC34A"
-              - from: 80
-                color: "#4CAF50"
-
-          # --- Price Spike Alert ---
-          - type: custom:mushroom-entity-card
-            entity: binary_sensor.amber_electric_custom_general_price_spike
-            name: Price Spike
-            icon: mdi:alert-octagon
-            layout: horizontal
-            card_mod:
-              style: |
-                ha-card {
-                  {% if is_state('binary_sensor.amber_electric_custom_general_price_spike', 'on') %}
-                    background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 100%);
-                    --primary-text-color: white;
-                    animation: pulse 1.5s infinite;
-                  {% else %}
-                    background: linear-gradient(135deg, #1b5e20 0%, #388e3c 100%);
-                    --primary-text-color: white;
-                  {% endif %}
-                  border-radius: 16px;
-                }
-                @keyframes pulse {
-                  0%, 100% { opacity: 1; }
-                  50% { opacity: 0.7; }
-                }
-
-      - type: grid
-        title: Price Forecast
-        cards:
-          # --- Forecast Chart ---
+          # --- Row 3: Forecast Chart ---
           - type: custom:apexcharts-card
             header:
               show: true
@@ -469,7 +485,7 @@ views:
               colorize_states: true
             graph_span: 24h
             span:
-              start: now
+              start: minute
             yaxis:
               - id: price
                 min: 0
@@ -477,8 +493,8 @@ views:
                   title:
                     text: "$/kWh"
             series:
-              - entity: sensor.amber_electric_custom_general_forecast
-                name: Forecast
+              - entity: sensor.amber_electric_general_forecast
+                name: General
                 data_generator: |
                   const forecasts = entity.attributes.forecasts || [];
                   return forecasts.map(f => [new Date(f.start_time).getTime(), f.price_dollars]);
@@ -489,51 +505,194 @@ views:
                 yaxis_id: price
                 show:
                   extremas: true
+              - entity: sensor.amber_electric_feed_in_forecast
+                name: Feed In
+                data_generator: |
+                  const forecasts = entity.attributes.forecasts || [];
+                  return forecasts.map(f => [new Date(f.start_time).getTime(), f.price_dollars]);
+                type: line
+                color: "#4CAF50"
+                stroke_width: 1
+                yaxis_id: price
             apex_config:
               chart:
-                height: 280
+                height: 250
               tooltip:
                 x:
                   format: "HH:mm"
               grid:
                 borderColor: "rgba(255,255,255,0.1)"
 
-      - type: grid
-        title: Details
-        cards:
-          # --- Descriptors ---
-          - type: entities
-            title: Price Status
-            entities:
-              - entity: sensor.amber_electric_custom_general_price_descriptor
-                name: General
-                icon: mdi:home-lightning-bolt
-              - entity: sensor.amber_electric_custom_controlled_load_price_descriptor
-                name: Controlled Load
-                icon: mdi:water-boiler
-              - entity: sensor.amber_electric_custom_feed_in_price_descriptor
-                name: Feed In
-                icon: mdi:solar-panel-large
-              - entity: sensor.amber_electric_custom_renewables
+          # --- Row 4: Prediction Band + Renewables Gauge ---
+          - type: horizontal-stack
+            cards:
+              - type: custom:apexcharts-card
+                header:
+                  show: true
+                  title: Price Prediction Band
+                  show_states: false
+                graph_span: 3h
+                series:
+                  - entity: sensor.amber_electric_general_advanced_price_high
+                    name: High
+                    color: "#F44336"
+                    stroke_width: 1
+                    type: line
+                    opacity: 0.5
+                  - entity: sensor.amber_electric_general_advanced_price_predicted
+                    name: Predicted
+                    color: "#2196F3"
+                    stroke_width: 2
+                    type: line
+                  - entity: sensor.amber_electric_general_advanced_price_low
+                    name: Low
+                    color: "#4CAF50"
+                    stroke_width: 1
+                    type: line
+                    opacity: 0.5
+                apex_config:
+                  chart:
+                    height: 180
+                  yaxis:
+                    title:
+                      text: "c/kWh"
+              - type: gauge
+                entity: sensor.amber_electric_grid_renewables
                 name: Renewables
-                icon: mdi:leaf
+                min: 0
+                max: 100
+                needle: true
+                segments:
+                  - from: 0
+                    color: "#795548"
+                  - from: 20
+                    color: "#FF9800"
+                  - from: 40
+                    color: "#FFC107"
+                  - from: 60
+                    color: "#8BC34A"
+                  - from: 80
+                    color: "#4CAF50"
 
-          # --- Price Comparison ---
-          - type: custom:apexcharts-card
-            header:
-              show: true
-              title: Channel Price Comparison
-            graph_span: 1h
-            series:
-              - entity: sensor.amber_electric_custom_general_price
-                name: General
-                color: "#FF6D00"
-              - entity: sensor.amber_electric_custom_feed_in_price
-                name: Feed In
-                color: "#2196F3"
-              - entity: sensor.amber_electric_custom_controlled_load_price
-                name: Controlled Load
-                color: "#9C27B0"
+          # --- Row 5: Status details (two columns) ---
+          - type: horizontal-stack
+            cards:
+              - type: entities
+                title: General Status
+                show_header_toggle: false
+                entities:
+                  - entity: sensor.amber_electric_general_price_descriptor
+                    name: Price Level
+                    icon: mdi:tag-text
+                  - entity: sensor.amber_electric_general_spike_status
+                    name: Spike Status
+                    icon: mdi:flash-alert
+                  - entity: sensor.amber_electric_general_tariff_period
+                    name: Tariff Period
+                    icon: mdi:clock-time-four-outline
+                  - entity: sensor.amber_electric_general_price_estimate
+                    name: Price Lock
+                    icon: mdi:clock-check-outline
+                  - entity: sensor.amber_electric_general_renewables
+                    name: Renewables
+                    icon: mdi:leaf
+                  - entity: sensor.amber_electric_grid_renewables_descriptor
+                    name: Grid Status
+                    icon: mdi:leaf-circle
+              - type: entities
+                title: Feed In Status
+                show_header_toggle: false
+                entities:
+                  - entity: sensor.amber_electric_feed_in_price_descriptor
+                    name: Price Level
+                    icon: mdi:solar-panel-large
+                  - entity: sensor.amber_electric_feed_in_spike_status
+                    name: Spike Status
+                    icon: mdi:flash-alert
+                  - entity: sensor.amber_electric_feed_in_tariff_period
+                    name: Tariff Period
+                    icon: mdi:clock-time-four-outline
+                  - entity: sensor.amber_electric_feed_in_price_estimate
+                    name: Price Lock
+                    icon: mdi:clock-check-outline
+                  - entity: sensor.amber_electric_feed_in_renewables
+                    name: Renewables
+                    icon: mdi:leaf
+                  - entity: sensor.amber_electric_feed_in_spot_price
+                    name: Spot Price
+                    icon: mdi:chart-line
+
+          # --- Row 6: Volatility & Predictions (two columns) ---
+          - type: horizontal-stack
+            cards:
+              - type: entities
+                title: Price Range & Predictions
+                show_header_toggle: false
+                entities:
+                  - entity: sensor.amber_electric_general_price_range_min
+                    name: Range Min
+                    icon: mdi:arrow-down-bold
+                  - entity: sensor.amber_electric_general_price_range_max
+                    name: Range Max
+                    icon: mdi:arrow-up-bold
+                  - entity: sensor.amber_electric_general_advanced_price_low
+                    name: Predicted Low
+                    icon: mdi:chevron-double-down
+                  - entity: sensor.amber_electric_general_advanced_price_predicted
+                    name: Predicted
+                    icon: mdi:bullseye-arrow
+                  - entity: sensor.amber_electric_general_advanced_price_high
+                    name: Predicted High
+                    icon: mdi:chevron-double-up
+              - type: entities
+                title: Feed In Range & Predictions
+                show_header_toggle: false
+                entities:
+                  - entity: sensor.amber_electric_feed_in_price_range_min
+                    name: Range Min
+                    icon: mdi:arrow-down-bold
+                  - entity: sensor.amber_electric_feed_in_price_range_max
+                    name: Range Max
+                    icon: mdi:arrow-up-bold
+                  - entity: sensor.amber_electric_feed_in_advanced_price_low
+                    name: Predicted Low
+                    icon: mdi:chevron-double-down
+                  - entity: sensor.amber_electric_feed_in_advanced_price_predicted
+                    name: Predicted
+                    icon: mdi:bullseye-arrow
+                  - entity: sensor.amber_electric_feed_in_advanced_price_high
+                    name: Predicted High
+                    icon: mdi:chevron-double-up
+
+          # --- Row 7: All Binary Sensors ---
+          - type: horizontal-stack
+            cards:
+              - type: entities
+                title: General Alerts
+                show_header_toggle: false
+                entities:
+                  - entity: binary_sensor.amber_electric_general_price_spike
+                    name: Price Spike
+                    icon: mdi:alert-octagon
+                  - entity: binary_sensor.amber_electric_general_negative_price
+                    name: Negative Price
+                    icon: mdi:cash-plus
+                  - entity: binary_sensor.amber_electric_general_demand_window
+                    name: Demand Window
+                    icon: mdi:meter-electric
+              - type: entities
+                title: Feed In Alerts
+                show_header_toggle: false
+                entities:
+                  - entity: binary_sensor.amber_electric_feed_in_price_spike
+                    name: Price Spike
+                    icon: mdi:alert-octagon
+                  - entity: binary_sensor.amber_electric_feed_in_negative_price
+                    name: Negative Price
+                    icon: mdi:cash-plus
+                  - entity: binary_sensor.amber_electric_feed_in_demand_window
+                    name: Demand Window
+                    icon: mdi:meter-electric
 ```
 
 ---
@@ -546,7 +705,7 @@ Track today's spending and energy consumption with a clean summary.
 type: horizontal-stack
 cards:
   - type: custom:mushroom-entity-card
-    entity: sensor.amber_electric_custom_general_daily_cost
+    entity: sensor.amber_electric_general_daily_cost
     name: Today's Cost
     icon: mdi:cash-register
     layout: vertical
@@ -561,7 +720,7 @@ cards:
           border-radius: 16px;
         }
   - type: custom:mushroom-entity-card
-    entity: sensor.amber_electric_custom_general_daily_usage
+    entity: sensor.amber_electric_general_daily_usage
     name: Today's Usage
     icon: mdi:lightning-bolt
     layout: vertical
@@ -576,7 +735,7 @@ cards:
           border-radius: 16px;
         }
   - type: custom:mushroom-entity-card
-    entity: sensor.amber_electric_custom_feed_in_daily_usage
+    entity: sensor.amber_electric_feed_in_daily_usage
     name: Solar Exported
     icon: mdi:solar-power-variant
     layout: vertical
@@ -602,13 +761,13 @@ Shows a celebratory card when you're being paid to use electricity.
 type: conditional
 conditions:
   - condition: state
-    entity: binary_sensor.amber_electric_custom_general_negative_price
+    entity: binary_sensor.amber_electric_general_negative_price
     state: "on"
 card:
   type: custom:mushroom-template-card
   primary: "NEGATIVE PRICE — FREE POWER!"
   secondary: >-
-    You're earning {{ states('sensor.amber_electric_custom_general_price') | abs }} $/kWh right now
+    You're earning {{ states('sensor.amber_electric_general_price') | abs }} $/kWh right now
   icon: mdi:party-popper
   icon_color: green
   card_mod:
@@ -639,18 +798,18 @@ header:
   title: Amber Price Prediction Band
 graph_span: 1h
 series:
-  - entity: sensor.amber_electric_custom_general_advanced_price_high
+  - entity: sensor.amber_electric_general_advanced_price_high
     name: High
     color: "#F44336"
     stroke_width: 1
     type: line
     opacity: 0.5
-  - entity: sensor.amber_electric_custom_general_advanced_price_predicted
+  - entity: sensor.amber_electric_general_advanced_price_predicted
     name: Predicted
     color: "#2196F3"
     stroke_width: 2
     type: line
-  - entity: sensor.amber_electric_custom_general_advanced_price_low
+  - entity: sensor.amber_electric_general_advanced_price_low
     name: Low
     color: "#4CAF50"
     stroke_width: 1
@@ -674,13 +833,13 @@ A single-line price ticker with daily cost — great in a sidebar or at the top 
 type: custom:mushroom-chips-card
 chips:
   - type: entity
-    entity: sensor.amber_electric_custom_general_price
+    entity: sensor.amber_electric_general_price
     icon: mdi:flash
     content_info: state
     card_mod:
       style: |
         ha-card {
-          {% set descriptor = state_attr('sensor.amber_electric_custom_general_price', 'descriptor') %}
+          {% set descriptor = state_attr('sensor.amber_electric_general_price', 'descriptor') %}
           {% if descriptor in ['extremelyLow', 'veryLow', 'low', 'negative'] %}
             --chip-background: #4CAF50;
           {% elif descriptor == 'neutral' %}
@@ -693,13 +852,13 @@ chips:
           --chip-text-color: white;
         }
   - type: entity
-    entity: sensor.amber_electric_custom_renewables
+    entity: sensor.amber_electric_grid_renewables
     icon: mdi:leaf
   - type: entity
-    entity: sensor.amber_electric_custom_feed_in_price
+    entity: sensor.amber_electric_feed_in_price
     icon: mdi:solar-panel
   - type: entity
-    entity: sensor.amber_electric_custom_general_daily_cost
+    entity: sensor.amber_electric_general_daily_cost
     icon: mdi:cash-register
 ```
 
@@ -713,13 +872,13 @@ Only appears when a price spike is active — great at the top of any dashboard.
 type: conditional
 conditions:
   - condition: state
-    entity: binary_sensor.amber_electric_custom_general_price_spike
+    entity: binary_sensor.amber_electric_general_price_spike
     state: "on"
 card:
   type: custom:mushroom-template-card
   primary: "PRICE SPIKE ACTIVE"
   secondary: >-
-    Current price: {{ states('sensor.amber_electric_custom_general_price') }} $/kWh
+    Current price: {{ states('sensor.amber_electric_general_price') }} $/kWh
   icon: mdi:alert
   icon_color: red
   card_mod:
@@ -748,7 +907,7 @@ automation:
   - alias: "Amber - Turn off pool pump during spike"
     trigger:
       - platform: state
-        entity_id: binary_sensor.amber_electric_custom_general_price_spike
+        entity_id: binary_sensor.amber_electric_general_price_spike
         to: "on"
     action:
       - service: switch.turn_off
@@ -757,7 +916,7 @@ automation:
   - alias: "Amber - Turn on pool pump after spike"
     trigger:
       - platform: state
-        entity_id: binary_sensor.amber_electric_custom_general_price_spike
+        entity_id: binary_sensor.amber_electric_general_price_spike
         to: "off"
         for:
           minutes: 5
@@ -774,10 +933,10 @@ automation:
   - alias: "Amber - Charge battery on low prices"
     trigger:
       - platform: state
-        entity_id: sensor.amber_electric_custom_general_price_descriptor
+        entity_id: sensor.amber_electric_general_price_descriptor
         to: "Extremely Low"
       - platform: state
-        entity_id: sensor.amber_electric_custom_general_price_descriptor
+        entity_id: sensor.amber_electric_general_price_descriptor
         to: "Very Low"
     action:
       - service: number.set_value
@@ -794,14 +953,14 @@ automation:
   - alias: "Amber - Notify negative pricing"
     trigger:
       - platform: state
-        entity_id: binary_sensor.amber_electric_custom_general_negative_price
+        entity_id: binary_sensor.amber_electric_general_negative_price
         to: "on"
     action:
       - service: notify.mobile_app
         data:
           title: "Free Electricity!"
           message: >-
-            Amber price is {{ states('sensor.amber_electric_custom_general_price') }} $/kWh.
+            Amber price is {{ states('sensor.amber_electric_general_price') }} $/kWh.
             Time to run the dishwasher, dryer, and charge everything!
 ```
 
@@ -812,7 +971,7 @@ automation:
   - alias: "Amber - Demand window active"
     trigger:
       - platform: state
-        entity_id: binary_sensor.amber_electric_custom_general_demand_window
+        entity_id: binary_sensor.amber_electric_general_demand_window
         to: "on"
     action:
       - service: climate.set_temperature
@@ -833,15 +992,15 @@ automation:
   - alias: "Amber - Daily cost warning"
     trigger:
       - platform: numeric_state
-        entity_id: sensor.amber_electric_custom_general_daily_cost
+        entity_id: sensor.amber_electric_general_daily_cost
         above: 15
     action:
       - service: notify.mobile_app
         data:
           title: "High Daily Spend"
           message: >-
-            You've spent ${{ states('sensor.amber_electric_custom_general_daily_cost') }}
-            today ({{ states('sensor.amber_electric_custom_general_daily_usage') }} kWh).
+            You've spent ${{ states('sensor.amber_electric_general_daily_cost') }}
+            today ({{ states('sensor.amber_electric_general_daily_usage') }} kWh).
             Consider reducing consumption.
 ```
 
