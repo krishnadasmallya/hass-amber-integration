@@ -1,0 +1,25 @@
+get_forecasts:
+  name: Get Forecasts
+  description: Get price forecasts for a specific channel type
+  fields:
+    config_entry_id:
+      name: Config Entry ID
+      description: The config entry of the site to get forecasts for
+      required: false
+      selector:
+        config_entry:
+          integration: amber_electric
+    channel_type:
+      name: Channel Type
+      description: The channel type to get forecasts for
+      required: false
+      default: general
+      selector:
+        select:
+          options:
+            - label: General
+              value: general
+            - label: Controlled Load
+              value: controlledLoad
+            - label: Feed In
+              value: feedIn

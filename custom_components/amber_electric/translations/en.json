@@ -1,0 +1,26 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Amber Electric API Key",
+        "description": "Enter your Amber Electric API key. You can generate one from the Amber app under Settings > Developer Mode.",
+        "data": {
+          "api_key": "API Key"
+        }
+      },
+      "site": {
+        "title": "Select Site",
+        "description": "Select the site you want to monitor.",
+        "data": {
+          "site_id": "Site"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid API key. Please check your key and try again.",
+      "cannot_connect": "Unable to connect to the Amber Electric API.",
+      "no_sites": "No active sites found for this API key.",
+      "unknown": "An unexpected error occurred."
+    }
+  }
+}
